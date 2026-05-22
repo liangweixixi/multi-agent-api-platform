@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Agent API Testing Platform</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #020617;
+      color: white;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .title h1 {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+
+    .title p {
+      color: #94a3b8;
+      font-size: 18px;
+    }
+
+    .status-box {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid #10b981;
+      padding: 20px 30px;
+      border-radius: 20px;
+    }
+
+    .status-box .online {
+      color: #10b981;
+      font-size: 28px;
+      font-weight: bold;
+      margin-top: 5px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 24px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    .card .label {
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+
+    .card .value {
+      font-size: 42px;
+      font-weight: bold;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .panel {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 24px;
+      padding: 25px;
+    }
+
+    .panel h2 {
+      margin-bottom: 20px;
+      font-size: 28px;
+    }
+
+    .agent {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .agent-name {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .agent-role {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    .badge {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .running {
+      background: rgba(16,185,129,0.2);
+      color: #10b981;
+    }
+
+    .warning {
+      background: rgba(245,158,11,0.2);
+      color: #facc15;
+    }
+
+    .completed {
+      background: rgba(6,182,212,0.2);
+      color: #22d3ee;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 18px;
+    }
+
+    th, td {
+      padding: 16px;
+      border-top: 1px solid #1e293b;
+      text-align: left;
+    }
+
+    th {
+      background: #020617;
+      color: #94a3b8;
+    }
+
+    tr:hover {
+      background: rgba(15,23,42,0.5);
+    }
+
+    .btn {
+      background: #06b6d4;
+      color: black;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #22d3ee;
+      transform: translateY(-2px);
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .workflow-step {
+      display: flex;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .step-number {
+      width: 42px;
+      height: 42px;
+      background: #06b6d4;
+      color: black;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      margin-right: 15px;
+    }
+
+    .step-content {
+      flex: 1;
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .logs {
+      background: black;
+      border-radius: 18px;
+      border: 1px solid #1e293b;
+      height: 350px;
+      overflow-y: auto;
+      padding: 20px;
+      font-family: monospace;
+    }
+
+    .log-item {
+      color: #10b981;
+      margin-bottom: 12px;
+    }
+
+    .hero {
+      background: linear-gradient(to right, rgba(6,182,212,0.1), rgba(59,130,246,0.1));
+      border: 1px solid rgba(6,182,212,0.3);
+      border-radius: 30px;
+      padding: 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .hero h2 {
+      font-size: 36px;
+      margin-bottom: 15px;
+    }
+
+    .hero p {
+      color: #cbd5e1;
+      line-height: 1.8;
+      max-width: 800px;
+    }
+
+    @media(max-width: 1000px) {
+      .stats,
+      .main-grid,
+      .bottom-grid,
+      .hero {
+        grid-template-columns: 1fr;
+        flex-direction: column;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="header">
+      <div class="title">
+        <h1>Multi-Agent API Testing Platform</h1>
+        <p>基于多Agent协作的 API 接口自动化测试平台</p>
+      </div>
+
+      <div class="status-box">
+        <div>System Status</div>
+        <div class="online">ONLINE</div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="card">
+        <div class="label">已解析接口</div>
+        <div class="value">248</div>
+      </div>
+
+      <div class="card">
+        <div class="label">自动生成用例</div>
+        <div class="value">4892</div>
+      </div>
+
+      <div class="card">
+        <div class="label">发现漏洞</div>
+        <div class="value" style="color:#f87171">17</div>
+      </div>
+
+      <div class="card">
+        <div class="label">Token 消耗</div>
+        <div class="value" style="color:#22d3ee">5.2M</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="panel">
+        <h2>Agent Cluster</h2>
+
+        <div class="agent">
+          <div>
+            <div class="agent-name">Planner Agent</div>
+            <div class="agent-role">任务拆解与测试流程规划</div>
+          </div>
+          <div class="badge running">Running</div>
+        </div>
+
+        <div class="agent">
+          <div>
+            <div class="agent-name">API Analysis Agent</div>
+            <div class="agent-role">接口解析与参数识别</div>
+          </div>
+          <div class="badge running">Running</div>
+        </div>
+
+        <div class="agent">
+          <div>
+            <div class="agent-name">Security Agent</div>
+            <div class="agent-role">SQL注入/XSS/鉴权检测</div>
+          </div>
+          <div class="badge warning">Warning</div>
+        </div>
+
+        <div class="agent">
+          <div>
+            <div class="agent-name">Performance Agent</div>
+            <div class="agent-role">并发压测与响应分析</div>
+          </div>
+          <div class="badge running">Running</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <h2>API Test Matrix</h2>
+          <button class="btn">Start Full Scan</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Endpoint</th>
+              <th>Latency</th>
+              <th>Status</th>
+              <th>Risk</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <td>GET</td>
+              <td style="color:#22d3ee">/api/user/list</td>
+              <td>82ms</td>
+              <td><span class="badge running">200</span></td>
+              <td><span class="badge running">Low</span></td>
+            </tr>
+
+            <tr>
+              <td>POST</td>
+              <td style="color:#22d3ee">/api/login</td>
+              <td>126ms</td>
+              <td><span class="badge running">200</span></td>
+              <td><span class="badge warning">Medium</span></td>
+            </tr>
+
+            <tr>
+              <td>PUT</td>
+              <td style="color:#22d3ee">/api/order/update</td>
+              <td>304ms</td>
+              <td><span class="badge" style="background:rgba(239,68,68,0.2);color:#f87171">500</span></td>
+              <td><span class="badge" style="background:rgba(249,115,22,0.2);color:#fb923c">High</span></td>
+            </tr>
+
+            <tr>
+              <td>DELETE</td>
+              <td style="color:#22d3ee">/api/admin/remove</td>
+              <td>217ms</td>
+              <td><span class="badge warning">403</span></td>
+              <td><span class="badge" style="background:rgba(239,68,68,0.2);color:#f87171">Critical</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <div class="panel">
+        <h2>Workflow Pipeline</h2>
+
+        <div class="workflow-step">
+          <div class="step-number">1</div>
+          <div class="step-content">任务规划</div>
+        </div>
+
+        <div class="workflow-step">
+          <div class="step-number">2</div>
+          <div class="step-content">Swagger/OpenAPI 解析</div>
+        </div>
+
+        <div class="workflow-step">
+          <div class="step-number">3</div>
+          <div class="step-content">测试用例自动生成</div>
+        </div>
+
+        <div class="workflow-step">
+          <div class="step-number">4</div>
+          <div class="step-content">安全漏洞扫描</div>
+        </div>
+
+        <div class="workflow-step">
+          <div class="step-number">5</div>
+          <div class="step-content">并发压测</div>
+        </div>
+
+        <div class="workflow-step">
+          <div class="step-number">6</div>
+          <div class="step-content">自动生成测试报告</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Real-time Logs</h2>
+
+        <div class="logs">
+          <div class="log-item">[Planner Agent] 已生成 24 条自动化测试任务</div>
+          <div class="log-item">[API Analysis Agent] 检测到 Swagger 文档并完成接口解析</div>
+          <div class="log-item">[Security Agent] 发现高风险 SQL 注入漏洞</div>
+          <div class="log-item">[Performance Agent] 并发压测峰值达到 2500 RPS</div>
+          <div class="log-item">[Report Agent] 自动生成 PDF 测试报告</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div>
+        <h2>AI Autonomous API Security Testing</h2>
+        <p>
+          基于 GPT‑5.5 + MiMo‑V2.5‑Pro + Multi-Agent 协作架构，实现 API 自动发现、接口推理、漏洞检测、压测分析与测试报告自动生成。
+        </p>
+      </div>
+
+      <button class="btn" style="padding:18px 35px;font-size:18px;">
+        Launch Demo
+      </button>
+    </div>
+
+  </div>
+</body>
+</html>
